@@ -1,42 +1,30 @@
 import { prisma } from "@/lib/prisma";
-import { notFound } from "next/navigation";
-import Link from "next/link";
 
-export default async function TodoDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-    const { id } = await params;
-    const todo = await prisma.todo.findUnique({
-  where: {
-      id,
-    },
-});
+// 💡 1. params を Promise で包む型定義にする
+type Props = {
+  params: Promise<{
+    id: string;
+  }>;
+};
 
-if (!todo) {
-  notFound();
-}
+// 💡 2. コンポーネントの引数で params を受け取る
+export default async function TodoDetailPage({ params }: Props) {
+  // 💡 3. ここが重要！使う前に必ず await して id を取り出す
+  const { id } = await params;
 
-return(
+  const todo = await prisma.todo.findUnique({
+    where: { id }, // 💡 await しているので、ちゃんと正しいIDが渡ります
+  });
 
-    <div>
-  <h1>Todo詳細</h1>
+  if (!todo) {
+    return <div>Todoが見つかりません</div>;
+  }
 
-  <h3>{todo.title}</h3>
-
-
-  <p>説明：{todo.description}</p>
-
-  <p>状態：{todo.completed ? "完了" : "未完了"}</p>
-
-  <Link href={`/todos/${todo.id}/edit`}> 
-  編集する 
-  </Link> 
-  <Link href="/todos"> 一覧へ戻る 
-  </Link>
-</div>
-
-)
-
+  return (
+    <main>
+      <h1>{todo.title}</h1>
+      <p>{todo.description}</p>
+      {/* 他の表示コードがあればここに続ける */}
+    </main>
+  );
 }
